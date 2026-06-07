@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pk1: #ff6b9d;
+    --pk2: #ff8fb1;
+    --pk3: #ffb3c6;
+    --pk4: #ffd6e2;
+    --pk5: #fff0f5;
+    --pkd: #c2185b;
+    --bg:  #1a0a10;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'Lato', sans-serif;
+    overflow-x: hidden;
+  }
+
+  #particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  #question-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    gap: 2.2rem;
+    animation: fadeIn 1.2s ease;
+  }
+
+  .q-icon { font-size: 5rem; animation: bounce 2s ease-in-out infinite; }
+
+  .q-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    color: var(--pk3);
+    line-height: 1.25;
+    text-shadow: 0 0 50px rgba(255,107,157,0.5);
+  }
+
+  .q-sub { font-size: 1.15rem; color: var(--pk4); font-weight: 300; letter-spacing: 0.06em; }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--pk1), var(--pkd));
+    color: #fff; border: none; border-radius: 50px;
+    padding: 1.1rem 4rem; font-size: 1.35rem;
+    font-family: 'Lato', sans-serif; font-weight: 700;
+    letter-spacing: 0.08em; cursor: pointer;
+    box-shadow: 0 8px 35px rgba(255,107,157,0.55);
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .btn-yes:hover { transform: translateY(-5px) scale(1.06); box-shadow: 0 16px 45px rgba(255,107,157,0.7); }
+
+  .no-wrap {
+    height: 60px; display: flex; align-items: center;
+    justify-content: center; position: relative; width: 300px;
+  }
+
+  .btn-no {
+    background: transparent;
+    border: 1.5px solid rgba(255,179,198,0.35);
+    color: var(--pk4); border-radius: 50px;
+    padding: 0.65rem 2.4rem; font-size: 0.95rem;
+    font-family: 'Lato', sans-serif; font-weight: 400;
+    letter-spacing: 0.06em; cursor: pointer;
+    transition: border-color 0.25s, color 0.25s, opacity 0.3s;
+    position: absolute;
+  }
+  .btn-no:hover { border-color: var(--pk2); color: var(--pk2); }
+
+  #bday-page {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 860px;
+    gap: 3rem;
+    animation: fadeInUp 1s ease;
+  }
+
+  .header { text-align: center; }
+
+  .confetti-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    background: linear-gradient(135deg, #ffb3c6, #ff6b9d, #ffd6e2, #ff6b9d);
+    background-size: 300%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; animation: shimmer 4s linear infinite; line-height: 1.1;
+  }
+
+  .header-sub {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    color: var(--pk3); font-size: clamp(1rem, 3vw, 1.4rem);
+    margin-top: 0.6rem; opacity: 0.85; letter-spacing: 0.1em;
+  }
+
+  .deco-line {
+    width: 120px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--pk1), transparent);
+    margin: 1.2rem auto 0; border-radius: 2px;
+  }
+
+  .photos-section { width: 100%; }
+
+  .photos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .photo-frame {
+    aspect-ratio: 1;
+    border-radius: 20px;
+    border: 2px dashed rgba(255,143,177,0.35);
+    background: rgba(255,107,157,0.06);
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .photo-frame:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 35px rgba(255,107,157,0.22);
+  }
+
+  .photo-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    border-radius: 18px;
+  }
+
+  .frame-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0.4rem; pointer-events: none;
+  }
+
+  .frame-label .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: rgba(255,143,177,0.18);
+    font-weight: 700; line-height: 1;
+  }
+
+  .frame-label .hint {
+    font-size: 0.7rem;
+    color: rgba(255,179,198,0.3);
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+
+  .message-card {
+    background: rgba(255,107,157,0.04);
+    border: 1px solid rgba(255,143,177,0.18);
+    border-radius: 28px; padding: 2.5rem 3rem;
+    width: 100%; position: relative; backdrop-filter: blur(12px);
+  }
+
+  .message-card::before {
+    content: '\201C'; font-family: 'Playfair Display', serif;
+    font-size: 8rem; color: var(--pk1); opacity: 0.1;
+    position: absolute; top: -1.5rem; left: 1.5rem; line-height: 1;
+  }
+
+  .msg-label {
+    font-size: 0.72rem; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--pk2);
+    margin-bottom: 1.2rem; opacity: 0.7;
+  }
+
+  .msg-body {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 2.5vw, 1.18rem);
+    color: rgba(255,240,245,0.88); line-height: 1.9; font-style: italic;
+  }
+
+  .msg-body span { color: var(--pk2); font-style: normal; font-weight: 700; }
+
+  .msg-sign {
+    margin-top: 1.8rem; text-align: right;
+    font-family: 'Playfair Display', serif; font-style: italic;
+    color: var(--pk3); font-size: 1.05rem; opacity: 0.8;
+  }
+
+  .cake-wrap {
+    font-size: 6rem; animation: floatCake 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(255,107,157,0.55));
+  }
+
+  .footer-hearts { display: flex; gap: 0.6rem; font-size: 1.5rem; justify-content: center; }
+  .footer-hearts span { display: inline-block; animation: heartPulse 1.5s ease-in-out infinite; }
+  .footer-hearts span:nth-child(2) { animation-delay: 0.2s; }
+  .footer-hearts span:nth-child(3) { animation-delay: 0.4s; }
+  .footer-hearts span:nth-child(4) { animation-delay: 0.6s; }
+  .footer-hearts span:nth-child(5) { animation-delay: 0.8s; }
+
+  @keyframes fadeIn    { from{opacity:0}to{opacity:1} }
+  @keyframes fadeInUp  { from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes bounce    { 0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)} }
+  @keyframes floatCake { 0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)} }
+  @keyframes shimmer   { 0%{background-position:0% 50%}100%{background-position:300% 50%} }
+  @keyframes heartPulse{ 0%,100%{transform:scale(1)}50%{transform:scale(1.3)} }
+  @keyframes fall {
+    0%{transform:translateY(-10px) translateX(0) rotate(0deg);opacity:1;}
+    100%{transform:translateY(100vh) translateX(40px) rotate(360deg);opacity:0;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="page">
+
+  <!-- QUESTION SCREEN -->
+  <div id="question-screen">
+    <div class="q-icon">💌</div>
+    <h1 class="q-title">Hi Ganda!!<br>Happy Birthday My Big Boss Oma</h1>
+    <p class="q-sub">Do you want to read my messages for you?</p>
+    <button class="btn-yes" onclick="showBday()">Yes, show me! ✨</button>
+    <div class="no-wrap" id="no-wrap">
+      <button class="btn-no" id="btn-no" onmouseover="runAway()" onclick="runAway()">No</button>
+    </div>
+  </div>
+
+  <!-- BIRTHDAY PAGE -->
+  <div id="bday-page">
+
+    <div class="cake-wrap">🎂</div>
+
+    <div class="header">
+      <div class="confetti-title">Happy Birthday!</div>
+      <div class="header-sub">Wishing you the most magical day </div>
+      <div class="deco-line"></div>
+    </div>
+
+    <div class="photos-section">
+      <div class="photos-grid">
+
+        <div class="photo-frame">
+          <img src="/riksah/image.jpeg/image1.jpg" alt="Photo 1">
+          <div class="frame-label">
+          </div>
+        </div>
+
+        <div class="photo-frame">
+          <img src="/riksah/image.jpeg/image2.jpg" alt="Photo 2">
+          <div class="frame-label">
+          </div>
+        </div>
+
+        <div class="photo-frame">
+          <img src="/riksah/image.jpeg/image3.jpg" alt="Photo 3">
+          <div class="frame-label">
+          </div>
+        </div>
+
+        <div class="photo-frame">
+          <img src="/riksah/image.jpeg/image4.jpg" alt="Photo 4">
+          <div class="frame-label">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MESSAGE -->
+    <div class="message-card">
+      <div class="msg-label">✦ A message for you ✦</div>
+      <div class="msg-body">
+        Today is your day, <span>My beautiful big boss oma</span>. 🌸<br><br>
+        I know hindi pa tayo pero ang bilis naman kung tayo agad ilan weeks palang us nag uusap, pero I just want you to know that meeting you has been one of the best things that happened to me. You make ordinary days feel special, and your smile somehow makes everything lighter.
+Dahil birthday, my only wish is for you to be genuinely happy and I hope you achieve all your dreams and that life gives you all the love and kindness that you always give to others. kahit masama sila sayo minsan lalo yan ano mo alam mo na yun nakakainis pero galing mo sa part natitiis mo. pero i know ayaw mo na talaga yung ganyan but stay strong babe kaya mo yan. And then thank you for letting me be part of your life, even in the simplest way. I may not have the right to say a lot yet, but if there's one thing I'm sure of, it's that you're someone I want to keep choosing and getting to know every single day. And maybe, someday, when the timing is right, I'll get to celebrate your birthday not just as someone who's admiring you, but as the one who's holding your hand through it all. Sorry kung hindi ako nakasama nung swimming inaaya moko alaws kasi budget tas tatay ko kj HAHAHAHAHAH, Happy Birthday. Enjoy your day, and always remember that someone out here is silently praying for your happiness. and hoping that one day, that someone could be me. hehe enjoy your day MY BIG BOSS OMA 
+      </div>
+      <div class="msg-sign">— LEXIS "</div>
+    </div>
+
+    <div class="footer-hearts">
+      <span>💖</span><span>🌸</span><span>✨</span><span>🌸</span><span>💖</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, pts = [];
+
+  function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+
+  function mkPt(){
+    const shapes=['♥','·','✦','✿','✸'];
+    const pinks=['#ff6b9d','#ff8fb1','#ffb3c6','#ffd6e2'];
+    return { x:Math.random()*W, y:-20, size:Math.random()*13+5,
+      speed:Math.random()*1.1+0.35, drift:(Math.random()-.5)*.7,
+      alpha:Math.random()*.45+.15,
+      shape:shapes[Math.floor(Math.random()*shapes.length)],
+      color:pinks[Math.floor(Math.random()*pinks.length)] };
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    if(pts.length<38) pts.push(mkPt());
+    pts.forEach((p,i)=>{
+      ctx.globalAlpha=p.alpha; ctx.fillStyle=p.color;
+      ctx.font=p.size+'px serif'; ctx.fillText(p.shape,p.x,p.y);
+      p.y+=p.speed; p.x+=p.drift;
+      if(p.y>H+20) pts.splice(i,1);
+    });
+    requestAnimationFrame(draw);
+  }
+  resize(); window.addEventListener('resize',resize); draw();
+
+  /* YES / NO */
+  let noCount = 0;
+  const yesBtn = document.querySelector('.btn-yes');
+  const noBtn  = document.getElementById('btn-no');
+  const noWrap = document.getElementById('no-wrap');
+
+  function runAway(){
+    noCount++;
+    const fs = Math.min(3, 1.35 + noCount * 0.2);
+    yesBtn.style.fontSize = fs + 'rem';
+    yesBtn.style.padding  = `${1.1 + noCount * 0.1}rem ${2 + noCount * 0.35}rem`;
+    const wW   = noWrap.getBoundingClientRect().width;
+    const bW   = noBtn.getBoundingClientRect().width;
+    const maxX = (wW / 2) - (bW / 2) - 10;
+    noBtn.style.transform = `translate(${(Math.random()*2-1)*maxX}px,${(Math.random()*2-1)*22}px)`;
+    if(noCount >= 50){ noBtn.style.opacity='0'; noBtn.style.pointerEvents='none'; }
+  }
+
+  function showBday(){
+    document.getElementById('question-screen').style.display = 'none';
+    document.getElementById('bday-page').style.display = 'flex';
+    burst();
+  }
+
+  function burst(){
+    const pinks=['#ff6b9d','#ff8fb1','#ffb3c6','#ffd6e2','#c2185b'];
+    for(let i=0;i<90;i++){
+      setTimeout(()=>{
+        const el  = document.createElement('div');
+        const sz  = Math.random()*11+4;
+        el.style.cssText=`position:fixed;z-index:999;pointer-events:none;
+          width:${sz}px;height:${sz}px;
+          background:${pinks[Math.floor(Math.random()*pinks.length)]};
+          border-radius:${Math.random()>.5?'50%':'3px'};
+          left:${Math.random()*100}vw;top:-10px;
+          animation:fall ${Math.random()*2+1.4}s linear forwards;`;
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(), 3600);
+      }, i*30);
+    }
+  }
+</script>
+</body>
+</html>
